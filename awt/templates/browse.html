@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Browse · Anki Word Translator{% endblock %}
+{% block title %}Browse · AnkiVocab{% endblock %}
 {% block content %}
 
 <div class="browse-head">
@@ -18,11 +18,12 @@
 
   <section class="panel">
     <h2 id="deck-title">Pick a deck</h2>
+    <label class="search-label" for="note-q">Search this deck</label>
     <form class="manual-form" onsubmit="return searchNotes(event)">
-      <input type="text" id="note-q" placeholder="search in this deck" autocomplete="off" spellcheck="false" disabled>
+      <input type="text" id="note-q" autocomplete="off" spellcheck="false" disabled>
       <button type="submit" id="note-search" disabled>Search</button>
     </form>
-    <p id="browse-msg" class="msg"></p>
+    <p id="browse-msg" class="msg" role="status"></p>
     <div id="note-list"></div>
     <div class="row pager hidden" id="pager">
       <button class="ghost" id="page-prev" onclick="pageBy(-1)">← Prev</button>

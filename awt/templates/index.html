@@ -1,31 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Words · Anki Word Translator{% endblock %}
+{% block title %}Words · AnkiVocab{% endblock %}
 {% block content %}
 
-<section class="status" id="status">
-  <div class="card" id="card-anki">
-    <div class="card-label">Anki</div>
-    <div class="card-value" id="anki-value">…</div>
-    <button class="link-btn" onclick="testAnki()">test</button>
-  </div>
-  <div class="card" id="card-llm">
-    <div class="card-label">LLM</div>
-    <div class="card-value" id="llm-value">…</div>
-    <button class="link-btn" onclick="testLlm()">test</button>
-  </div>
-</section>
-
-<section class="panel" id="manual-panel">
-  <h2>Add a word</h2>
+<section class="panel word-entry" id="manual-panel">
+  <h1><label for="manual-word">Add a word</label></h1>
+  <p class="muted" id="word-help">Preview and edit a flashcard before sending it to Anki.</p>
   <form class="manual-form" onsubmit="return manualPreview(event)">
-    <input type="text" id="manual-word" aria-label="Word to translate" placeholder="type a word" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input type="text" id="manual-word" aria-describedby="word-help" placeholder="Type a word" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
     <button type="submit">Preview</button>
   </form>
-  <p class="muted">Describe a word with the LLM, review it, then push it to Anki.</p>
 </section>
 
 <section class="panel hidden" id="preview-panel">
-  <h2>Describe &amp; push <bdi id="preview-word" class="mono"></bdi></h2>
+  <h2>Review <bdi id="preview-word"></bdi></h2>
   <p id="preview-languages" class="muted" hidden></p>
   <div class="preview-grid">
     <div class="fields">
@@ -40,17 +27,42 @@
         <button class="ghost" onclick="regeneratePreview()">Regenerate</button>
         <button class="ghost" onclick="closePreview()">Cancel</button>
       </div>
-      <p id="preview-msg" class="msg"></p>
+      <p id="preview-msg" class="msg" role="status"></p>
     </div>
     <div class="card-preview">
-      <div class="card-label">Anki card preview</div>
+      <h3>Anki card preview</h3>
       <div class="anki-card">
         <div class="anki-word" id="prev-word" dir="auto"></div>
         <hr>
         <div class="anki-meaning" id="prev-meaning"></div>
       </div>
-      <details><summary>raw Meaning HTML</summary><pre id="prev-raw"></pre></details>
+      <details><summary>Meaning HTML</summary><pre id="prev-raw"></pre></details>
     </div>
+  </div>
+</section>
+
+<section class="status" id="status" aria-label="Connections">
+  <div class="card" id="card-anki">
+    <div class="status-copy">
+      <h2 class="card-label">Anki</h2>
+      <div class="card-value" id="anki-value">Checking connection…</div>
+    </div>
+    <button type="button" class="ghost test-button" id="test-anki" onclick="testAnki()">
+      <span class="test-button-label">Test Anki</span>
+      <span class="test-button-progress">Testing Anki…</span>
+    </button>
+    <p id="test-anki-feedback" class="msg test-feedback" role="status" aria-atomic="true"></p>
+  </div>
+  <div class="card" id="card-llm">
+    <div class="status-copy">
+      <h2 class="card-label">AI provider</h2>
+      <div class="card-value" id="llm-value">Loading provider…</div>
+    </div>
+    <button type="button" class="ghost test-button" id="test-llm" onclick="testLlm()">
+      <span class="test-button-label">Test AI</span>
+      <span class="test-button-progress">Testing AI…</span>
+    </button>
+    <p id="test-llm-feedback" class="msg test-feedback" role="status" aria-atomic="true"></p>
   </div>
 </section>
 

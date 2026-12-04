@@ -19,6 +19,9 @@ secret_key
 *.p8
 *.p12
 
+# Windows download metadata
+*:Zone.Identifier
+
 # Anki collections, sidecars, and exports
 collection.media/
 collection.media.db*

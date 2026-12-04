@@ -8,22 +8,8 @@ from .languages import LANGUAGES, configured_languages, supported
 
 bp = Blueprint("awt", __name__)
 
-PROVIDERS = ("ollama", "openrouter", "ollama-cloud")
-
-
 def _cfg():
     return cfgmod.load_config()
-
-
-def _llm_model_label(cfg):
-    p = cfg["llm"]["provider"]
-    if p == "ollama":
-        return cfg["llm"].get("ollama_model", "")
-    if p == "openrouter":
-        return cfg["llm"].get("openrouter_model", "")
-    if p == "ollama-cloud":
-        return cfg["llm"].get("ollama_cloud_model", "")
-    return ""
 
 
 @bp.route("/")
@@ -47,20 +33,21 @@ def settings():
         a["url"] = (f.get("anki_url") or "").strip() or a["url"]
         a["deck"] = (f.get("anki_deck") or "").strip() or a["deck"]
         a["model"] = (f.get("anki_model") or "").strip() or a["model"]
-        if f.get("llm_provider") in PROVIDERS:
+        if f.get("llm_provider") in llm_mod.PROVIDERS:
             l["provider"] = f["llm_provider"]
         for key in ("source_language", "target_language"):
             if supported(f.get(key)):
                 l[key] = f[key]
-        l["ollama_url"] = (f.get("ollama_url") or "").strip() or l["ollama_url"]
-        l["ollama_model"] = (f.get("ollama_model") or "").strip() or l["ollama_model"]
-        l["openrouter_base_url"] = (f.get("openrouter_base_url") or "").strip() or l["openrouter_base_url"]
-        # keys are never rendered back into the page, so a blank field means "keep the saved key"
-        l["openrouter_api_key"] = (f.get("openrouter_api_key") or "").strip() or l["openrouter_api_key"]
-        l["openrouter_model"] = (f.get("openrouter_model") or "").strip() or l["openrouter_model"]
-        l["ollama_cloud_base_url"] = (f.get("ollama_cloud_base_url") or "").strip() or l["ollama_cloud_base_url"]
-        l["ollama_cloud_api_key"] = (f.get("ollama_cloud_api_key") or "").strip() or l["ollama_cloud_api_key"]
-        l["ollama_cloud_model"] = (f.get("ollama_cloud_model") or "").strip() or l["ollama_cloud_model"]
+        old_custom_url = l["custom_openai_base_url"]
+        for key in cfgmod.DEFAULT_CONFIG["llm"]:
+            if key in f and key.endswith(("_url", "_model", "_api_key")):
+                value = f[key].strip()
+                if value or key == "codex_model":
+                    l[key] = value
+        # Never forward a saved custom key to a newly configured endpoint by default.
+        if (l["custom_openai_base_url"].rstrip("/") != old_custom_url.rstrip("/")
+                and not (f.get("custom_openai_api_key") or "").strip()):
+            l["custom_openai_api_key"] = ""
         try:
             l["temperature"] = float(f.get("temperature", 0.3))
         except Exception:
@@ -68,7 +55,8 @@ def settings():
         cfgmod.save_config(cfg)
         return redirect(url_for("awt.settings"))
     source, target = configured_languages(cfg["llm"])
-    return render_template("settings.html", cfg=cfg, languages=LANGUAGES, source=source, target=target)
+    return render_template("settings.html", cfg=cfg, providers=llm_mod.PROVIDERS,
+                           languages=LANGUAGES, source=source, target=target)
 
 
 @bp.route("/api/anki/words")
@@ -89,7 +77,7 @@ def api_status():
         out["anki"] = {"ok": True, **anki_mod.make_client(cfg).status()}
     except Exception as e:
         out["anki"] = {"ok": False, "backend": cfg["anki"].get("backend"), "error": str(e)}
-    out["llm"] = {"provider": cfg["llm"]["provider"], "model": _llm_model_label(cfg)}
+    out["llm"] = {"provider": cfg["llm"]["provider"], "model": llm_mod.model_label(cfg)}
     return jsonify(out)
 
 

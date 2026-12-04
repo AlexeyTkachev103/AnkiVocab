@@ -13,6 +13,17 @@ def test_index_renders_without_obsidian(client):
     assert 'id="manual-word"' in body
 
 
+def test_header_marks_current_page_and_serves_new_favicon(client):
+    for path in ("/", "/browse", "/settings"):
+        body = client.get(path).get_data(as_text=True)
+        assert f'href="{path}" aria-current="page"' in body
+        assert body.count('aria-current="page"') == 1
+        assert 'Anki Word Translator' not in body and 'Anki&nbsp;Word' not in body
+        assert 'rel="icon" href="/static/AnkiVocab-favicon.ico"' in body
+    icon = client.get("/static/AnkiVocab-favicon.ico")
+    assert icon.status_code == 200 and icon.data.startswith(b"\x00\x00\x01\x00")
+
+
 def test_index_has_copy_description_button(client):
     r = client.get("/")
     assert r.status_code == 200
@@ -20,6 +31,14 @@ def test_index_has_copy_description_button(client):
     assert 'id="copy-description"' in body
     assert 'onclick="copyDescription()"' in body
     assert "Copy description" in body
+
+
+def test_connections_have_separate_live_feedback(client):
+    body = client.get("/").get_data(as_text=True)
+    for kind, label in (("anki", "Anki"), ("llm", "AI")):
+        assert f'id="test-{kind}"' in body
+        assert f'<span class="test-button-progress">Testing {label}…</span>' in body
+        assert f'id="test-{kind}-feedback" class="msg test-feedback" role="status"' in body
 
 
 def test_static_js_defines_copy_description(client):
@@ -38,6 +57,10 @@ def test_settings_page_has_no_file_path_field(client):
     assert 'name="file_path"' not in body
     assert "Obsidian" not in body
     assert 'name="anki_deck"' in body
+    assert 'data-backend="ankiweb" hidden' in body
+    assert 'data-provider="openrouter" hidden' in body
+    assert 'data-backend="ankiconnect" hidden' not in body
+    assert 'data-provider="ollama" hidden' not in body
 
 
 def test_settings_post_saves_without_obsidian(client, tmp_config):
@@ -249,12 +272,42 @@ def test_settings_backend_is_validated(client, tmp_config):
 
 
 def test_settings_never_renders_api_keys(client, saved_config):
-    saved_config({"llm": {"openrouter_api_key": "sk-or-SECRET", "ollama_cloud_api_key": "oc-SECRET"},
+    saved_config({"llm": {"openrouter_api_key": "sk-or-SECRET", "ollama_cloud_api_key": "oc-SECRET",
+                          "claude_api_key": "claude-SECRET", "openai_api_key": "openai-SECRET",
+                          "gemini_api_key": "gemini-SECRET", "custom_openai_api_key": "custom-SECRET"},
                   "ankiweb": {"hkey": "HKEY-SECRET", "username": "me@example.com"}})
     body = client.get("/settings").get_data(as_text=True)
     assert "SECRET" not in body
-    assert "saved — leave blank to keep" in body
+    assert "saved — leave blank to keep" in body.lower()
     assert "Logged in as <b>me@example.com</b>" in body
+
+
+def test_settings_save_new_providers_and_model_names(client):
+    for provider in ("codex", "claude", "openai", "gemini", "custom-openai"):
+        prefix = provider.replace("-", "_")
+        data = {"llm_provider": provider, prefix + "_model": "demo"}
+        if provider not in ("codex", "custom-openai"):
+            data[prefix + "_api_key"] = "fake-key"
+        if provider == "custom-openai":
+            data["custom_openai_base_url"] = "http://127.0.0.1:1234/v1"
+        r = client.post("/settings", data=data, follow_redirects=True)
+        body = r.get_data(as_text=True)
+        assert f'<option value="{provider}" selected>' in body
+        assert f'data-provider="{provider}" hidden' not in body
+        assert client.get("/api/status").get_json()["llm"] == {"provider": provider, "model": "demo"}
+        assert "fake-key" not in body
+        assert cfgmod.load_config()["llm"].get(prefix + "_api_key") == data.get(prefix + "_api_key", "") or provider == "codex"
+
+    client.post("/settings", data={"llm_provider": "codex", "codex_model": ""})
+    assert client.get("/api/status").get_json()["llm"]["model"] == "CLI default"
+
+
+def test_settings_does_not_send_old_custom_key_to_new_url(client, saved_config):
+    saved_config({"llm": {"custom_openai_base_url": "https://example.com/v1", "custom_openai_api_key": "old-key"}})
+    client.post("/settings", data={"custom_openai_base_url": "https://example.com/v1/"})
+    assert cfgmod.load_config()["llm"]["custom_openai_api_key"] == "old-key"
+    client.post("/settings", data={"custom_openai_base_url": "https://example.org/v1"})
+    assert cfgmod.load_config()["llm"]["custom_openai_api_key"] == ""
 
 
 def test_settings_blank_key_keeps_saved_key(client, saved_config, tmp_config):

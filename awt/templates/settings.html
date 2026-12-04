@@ -1,159 +1,207 @@
 {% extends "base.html" %}
-{% block title %}Settings · Anki Word Translator{% endblock %}
+{% block title %}Settings · AnkiVocab{% endblock %}
 {% block content %}
 
-<h1>Settings</h1>
+<div class="page-heading">
+  <h1>Settings</h1>
+  <p class="muted">Choose where your cards go and how they’re generated.</p>
+</div>
+
 <form method="post" class="settings-form">
+  <div class="settings-grid">
+    <section class="panel settings-section" aria-labelledby="anki-settings-title">
+      <h2 id="anki-settings-title">Anki</h2>
+      <p class="muted">Connect your collection and choose a destination deck.</p>
 
-  <fieldset>
-    <legend>Anki</legend>
-    <label>Backend
-      <select name="anki_backend" id="anki_backend">
-        <option value="ankiconnect" {% if cfg.anki.backend=='ankiconnect' %}selected{% endif %}>AnkiConnect (Anki desktop running)</option>
-        <option value="ankiweb" {% if cfg.anki.backend=='ankiweb' %}selected{% endif %}>AnkiWeb (sync directly, no desktop)</option>
-      </select>
-    </label>
-
-    <div class="backend-block" data-backend="ankiconnect">
-      <label>AnkiConnect URL
-        <input type="text" name="anki_url" value="{{ cfg.anki.url }}" placeholder="http://127.0.0.1:8765">
+      <label>Backend
+        <select name="anki_backend" id="anki_backend">
+          <option value="ankiconnect" {% if cfg.anki.backend=='ankiconnect' %}selected{% endif %}>AnkiConnect (desktop)</option>
+          <option value="ankiweb" {% if cfg.anki.backend=='ankiweb' %}selected{% endif %}>AnkiWeb (sync without desktop)</option>
+        </select>
       </label>
-    </div>
 
-    <div class="backend-block" data-backend="ankiweb">
-      {% if cfg.ankiweb.hkey %}
-      <p class="aw-status">Logged in as <b>{{ cfg.ankiweb.username }}</b>{% if cfg.ankiweb.server %} on <span class="mono">{{ cfg.ankiweb.server }}</span>{% endif %}
-        · last sync <span class="mono" id="aw-last">{{ cfg.ankiweb.last_sync or 'never' }}</span></p>
-      <div class="row">
-        <button type="button" onclick="awSync()">Sync now</button>
-        <button type="button" class="ghost" onclick="awLogout()">Log out</button>
+      <div class="settings-group" data-backend="ankiconnect"{% if cfg.anki.backend != 'ankiconnect' %} hidden{% endif %}>
+        <label>AnkiConnect URL
+          <input type="text" name="anki_url" value="{{ cfg.anki.url }}" placeholder="http://127.0.0.1:8765" inputmode="url">
+        </label>
       </div>
-      {% else %}
-      <p class="muted">Log in with your AnkiWeb account. Only the sync key is stored — never your password.
-        The first sync downloads your collection into <span class="mono">data/</span>.</p>
-      <label>AnkiWeb email
-        <input type="text" id="aw-user" value="{{ cfg.ankiweb.username }}" autocomplete="username">
-      </label>
-      <label>Password
-        <input type="password" id="aw-pass" autocomplete="current-password">
-      </label>
-      <label>Sync server (optional, blank = AnkiWeb)
-        <input type="text" id="aw-server" value="{{ cfg.ankiweb.server }}" placeholder="https://ankiweb.net">
-      </label>
-      <div class="row"><button type="button" onclick="awLogin()">Log in &amp; sync</button></div>
-      {% endif %}
-      <p id="aw-msg" class="msg"></p>
-    </div>
 
-    <label>Deck
-      <input type="text" name="anki_deck" value="{{ cfg.anki.deck }}">
-    </label>
-    <label>Note model
-      <input type="text" name="anki_model" value="{{ cfg.anki.model }}">
-    </label>
-  </fieldset>
+      <div class="settings-group" data-backend="ankiweb"{% if cfg.anki.backend != 'ankiweb' %} hidden{% endif %}>
+        {% if cfg.ankiweb.hkey %}
+        <p>Logged in as <b>{{ cfg.ankiweb.username }}</b>{% if cfg.ankiweb.server %} on <span class="mono">{{ cfg.ankiweb.server }}</span>{% endif %}
+          · last sync <span class="mono" id="aw-last">{{ cfg.ankiweb.last_sync or 'never' }}</span></p>
+        <div class="row">
+          <button type="button" class="ghost" onclick="awSync()">Sync now</button>
+          <button type="button" class="ghost" onclick="awLogout()">Log out of AnkiWeb</button>
+        </div>
+        {% else %}
+        <p class="muted">The first sync downloads a local copy of your collection. The app stores your sync key, not your password.</p>
+        <label>AnkiWeb email
+          <input type="text" id="aw-user" value="{{ cfg.ankiweb.username }}" autocomplete="username" inputmode="email">
+        </label>
+        <label>Password
+          <input type="password" id="aw-pass" autocomplete="current-password">
+        </label>
+        <label>Custom sync server (optional)
+          <input type="text" id="aw-server" value="{{ cfg.ankiweb.server }}" placeholder="Blank uses AnkiWeb" inputmode="url">
+        </label>
+        <div class="row"><button type="button" class="ghost" onclick="awLogin()">Log in &amp; sync</button></div>
+        {% endif %}
+        <p id="aw-msg" class="msg" role="status"></p>
+      </div>
 
-  <fieldset>
-    <legend>LLM provider</legend>
-    <label>Provider
-      <select name="llm_provider" id="llm_provider">
-        <option value="ollama" {% if cfg.llm.provider=='ollama' %}selected{% endif %}>Ollama (local)</option>
-        <option value="openrouter" {% if cfg.llm.provider=='openrouter' %}selected{% endif %}>OpenRouter (API)</option>
-        <option value="ollama-cloud" {% if cfg.llm.provider=='ollama-cloud' %}selected{% endif %}>Ollama Cloud (API)</option>
-      </select>
-    </label>
+      <div class="settings-group">
+        <div class="field-pair">
+          <label>Deck
+            <input type="text" name="anki_deck" value="{{ cfg.anki.deck }}">
+          </label>
+          <label>Note model
+            <input type="text" name="anki_model" value="{{ cfg.anki.model }}">
+          </label>
+        </div>
+      </div>
+    </section>
 
-    <div class="provider-block" data-provider="ollama">
-      <label>Ollama URL
-        <input type="text" name="ollama_url" value="{{ cfg.llm.ollama_url }}" placeholder="http://127.0.0.1:11434">
-      </label>
-      <label>Ollama model
-        <input type="text" name="ollama_model" value="{{ cfg.llm.ollama_model }}" placeholder="qwen3:8b">
-      </label>
-    </div>
+    <section class="panel settings-section" aria-labelledby="ai-settings-title">
+      <h2 id="ai-settings-title">AI &amp; translation</h2>
+      <p class="muted">Choose the model and languages for new cards.</p>
 
-    <div class="provider-block" data-provider="openrouter">
-      <label>Base URL
-        <input type="text" name="openrouter_base_url" value="{{ cfg.llm.openrouter_base_url }}">
+      <label>Provider
+        <select name="llm_provider" id="llm_provider">
+          {% for id, label in providers.items() %}
+          <option value="{{ id }}"{% if cfg.llm.provider == id %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
       </label>
-      <label>API key
-        <input type="password" name="openrouter_api_key" value="" placeholder="{{ '•••••••• saved — leave blank to keep' if cfg.llm.openrouter_api_key else 'sk-or-…' }}">
-      </label>
-      <label>Model
-        <input type="text" name="openrouter_model" value="{{ cfg.llm.openrouter_model }}" placeholder="anthropic/claude-3.5-sonnet">
-      </label>
-    </div>
 
-    <div class="provider-block" data-provider="ollama-cloud">
-      <label>Base URL
-        <input type="text" name="ollama_cloud_base_url" value="{{ cfg.llm.ollama_cloud_base_url }}">
-      </label>
-      <label>API key
-        <input type="password" name="ollama_cloud_api_key" value="" placeholder="{{ '•••••••• saved — leave blank to keep' if cfg.llm.ollama_cloud_api_key else 'OLLAMA_API_KEY' }}">
-      </label>
-      <label>Model
-        <input type="text" name="ollama_cloud_model" value="{{ cfg.llm.ollama_cloud_model }}" placeholder="gpt-oss:120b">
-      </label>
-    </div>
+      <div class="settings-group" data-provider="ollama"{% if cfg.llm.provider != 'ollama' %} hidden{% endif %}>
+        <label>Ollama URL
+          <input type="text" name="ollama_url" value="{{ cfg.llm.ollama_url }}" placeholder="http://127.0.0.1:11434" inputmode="url">
+        </label>
+        <label>Ollama model
+          <input type="text" name="ollama_model" value="{{ cfg.llm.ollama_model }}" placeholder="qwen3:4b">
+        </label>
+      </div>
 
-    <label>Translate from
-      <select name="source_language" id="source-language" aria-describedby="language-help" required>
-        {% for code, name in languages.items() %}
-        <option value="{{ code }}"{% if code == source %} selected{% endif %}>{{ name }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>Translate to
-      <select name="target_language" id="target-language" aria-describedby="language-help" required>
-        {% for code, name in languages.items() %}
-        <option value="{{ code }}"{% if code == target %} selected{% endif %}>{{ name }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <p id="language-help" class="muted">The definition, word origin, and example stay in the source language. Only the translation uses the target language.</p>
+      <div class="settings-group" data-provider="openrouter"{% if cfg.llm.provider != 'openrouter' %} hidden{% endif %}>
+        <label>Base URL
+          <input type="text" name="openrouter_base_url" value="{{ cfg.llm.openrouter_base_url }}" inputmode="url">
+        </label>
+        <label>API key
+          <input type="password" name="openrouter_api_key" value="" placeholder="{{ 'Saved — leave blank to keep' if cfg.llm.openrouter_api_key else 'sk-or-…' }}">
+        </label>
+        <label>Model
+          <input type="text" name="openrouter_model" value="{{ cfg.llm.openrouter_model }}" placeholder="anthropic/claude-3.5-sonnet">
+        </label>
+      </div>
 
-    <label>Temperature
-      <input type="number" step="0.1" min="0" max="2" name="temperature" value="{{ cfg.llm.temperature }}">
-    </label>
-  </fieldset>
+      <div class="settings-group" data-provider="ollama-cloud"{% if cfg.llm.provider != 'ollama-cloud' %} hidden{% endif %}>
+        <label>Base URL
+          <input type="text" name="ollama_cloud_base_url" value="{{ cfg.llm.ollama_cloud_base_url }}" inputmode="url">
+        </label>
+        <label>API key
+          <input type="password" name="ollama_cloud_api_key" value="" placeholder="{{ 'Saved — leave blank to keep' if cfg.llm.ollama_cloud_api_key else 'OLLAMA_API_KEY' }}">
+        </label>
+        <label>Model
+          <input type="text" name="ollama_cloud_model" value="{{ cfg.llm.ollama_cloud_model }}" placeholder="gpt-oss:120b">
+        </label>
+      </div>
 
-  <div class="row"><button type="submit">Save settings</button></div>
+      <div class="settings-group" data-provider="codex"{% if cfg.llm.provider != 'codex' %} hidden{% endif %}>
+        <p class="muted">Uses a ChatGPT login from the standalone Codex CLI. Requires Linux, bubblewrap, and file-based Codex login. No API key goes into AnkiVocab.</p>
+        <label>Codex model (optional)
+          <input type="text" name="codex_model" value="{{ cfg.llm.codex_model }}" placeholder="CLI default">
+        </label>
+      </div>
+
+      {% for id in ('claude', 'openai', 'gemini') %}
+      <div class="settings-group" data-provider="{{ id }}"{% if cfg.llm.provider != id %} hidden{% endif %}>
+        {% if id == 'openai' %}<p class="muted">Use an OpenAI API key. A ChatGPT subscription does not include API access.</p>{% endif %}
+        <label>API key
+          <input type="password" name="{{ id }}_api_key" value="" placeholder="{{ 'Saved — leave blank to keep' if cfg.llm[id ~ '_api_key'] else 'Enter your API key' }}">
+        </label>
+        <label>Model ID
+          <input type="text" name="{{ id }}_model" value="{{ cfg.llm[id ~ '_model'] }}" spellcheck="false">
+        </label>
+      </div>
+      {% endfor %}
+
+      <div class="settings-group" data-provider="custom-openai"{% if cfg.llm.provider != 'custom-openai' %} hidden{% endif %}>
+        <label>Base URL
+          <input type="text" name="custom_openai_base_url" value="{{ cfg.llm.custom_openai_base_url }}" placeholder="http://127.0.0.1:1234/v1" inputmode="url">
+        </label>
+        <label>Model ID
+          <input type="text" name="custom_openai_model" value="{{ cfg.llm.custom_openai_model }}" spellcheck="false">
+        </label>
+        <label>API key (optional)
+          <input type="password" name="custom_openai_api_key" value="" placeholder="{{ 'Saved — leave blank to keep' if cfg.llm.custom_openai_api_key else 'Leave blank if not required' }}">
+        </label>
+        <p class="muted field-help">Enter the API root, without <code>/chat/completions</code>. Use HTTPS for remote endpoints. Changing the URL clears the saved key unless you enter a new one.</p>
+      </div>
+
+      <div class="settings-group">
+        <div class="field-pair">
+          <label>Translate from
+            <select name="source_language" id="source-language" aria-describedby="language-help" required>
+              {% for code, name in languages.items() %}
+              <option value="{{ code }}"{% if code == source %} selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Translate to
+            <select name="target_language" id="target-language" aria-describedby="language-help" required>
+              {% for code, name in languages.items() %}
+              <option value="{{ code }}"{% if code == target %} selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+        <p id="language-help" class="muted field-help">The definition, word origin, and example stay in the source language. Only the translation uses the target language.</p>
+      </div>
+
+      <label class="compact-field">Temperature
+        <input type="number" step="0.1" min="0" max="2" name="temperature" value="{{ cfg.llm.temperature }}" aria-describedby="temperature-help">
+      </label>
+      <p class="muted field-help" id="temperature-help">Codex, Claude, OpenAI, and custom endpoints use the model’s default temperature.</p>
+    </section>
+  </div>
+  <div class="settings-actions"><button type="submit">Save settings</button></div>
 </form>
 
+{% endblock %}
+{% block scripts %}
 <script>
-  const sel = document.getElementById('llm_provider');
-  function syncProvider(){ document.querySelectorAll('.provider-block').forEach(b=>{
-    b.style.display = b.dataset.provider === sel.value ? '' : 'none';
-  }); }
-  sel.addEventListener('change', syncProvider); syncProvider();
-
-  const backendSel = document.getElementById('anki_backend');
-  function syncBackend(){ document.querySelectorAll('.backend-block').forEach(b=>{
-    b.style.display = b.dataset.backend === backendSel.value ? '' : 'none';
-  }); }
-  backendSel.addEventListener('change', syncBackend); syncBackend();
+  function bindSettingsPanels(id, key){
+    const select = document.getElementById(id);
+    const panels = document.querySelectorAll(`[data-${key}]`);
+    const sync = () => panels.forEach(panel => { panel.hidden = panel.dataset[key] !== select.value; });
+    select.addEventListener('change', sync);
+    sync();
+  }
+  bindSettingsPanels('llm_provider', 'provider');
+  bindSettingsPanels('anki_backend', 'backend');
 
   function awMsg(text, cls){ const m=document.getElementById('aw-msg'); m.textContent=text; m.className='msg '+(cls||''); }
   async function awLogin(){
     const username=document.getElementById('aw-user').value.trim(), password=document.getElementById('aw-pass').value;
-    if(!username || !password){ awMsg('enter email and password.', 'err'); return; }
-    awMsg('logging in and downloading your collection… (first sync can take a while)');
+    if(!username || !password){ awMsg('Enter your email and password.', 'err'); return; }
+    awMsg('Logging in and downloading your collection. The first sync can take a while.');
     const d = await jpost('/api/ankiweb/login', {username, password, server:document.getElementById('aw-server').value.trim()});
     document.getElementById('aw-pass').value='';
-    if(!d.ok){ awMsg('login failed: '+d.error, 'err'); return; }
+    if(!d.ok){ awMsg('Login failed: '+d.error, 'err'); return; }
     if(d.sync_error){ alert('Logged in, but the first sync failed:\n'+d.sync_error); }
     location.reload();
   }
   async function awSync(){
-    awMsg('syncing…');
+    awMsg('Syncing…');
     const d = await jpost('/api/ankiweb/sync', {});
-    if(!d.ok){ awMsg('sync failed: '+d.error, 'err'); return; }
-    document.getElementById('aw-last').textContent=d.last_sync; awMsg('synced.', 'good');
+    if(!d.ok){ awMsg('Sync failed: '+d.error, 'err'); return; }
+    document.getElementById('aw-last').textContent=d.last_sync; awMsg('Synced.', 'good');
   }
   async function awLogout(){
     if(!confirm('Log out of AnkiWeb? The local copy of the collection is deleted; anything not yet synced is lost.')) return;
     const d = await jpost('/api/ankiweb/logout', {});
-    if(!d.ok){ awMsg('logout failed: '+d.error, 'err'); return; }
+    if(!d.ok){ awMsg('Logout failed: '+d.error, 'err'); return; }
     location.reload();
   }
 </script>

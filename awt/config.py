@@ -23,7 +23,7 @@ DEFAULT_CONFIG = {
         "last_sync": "",
     },
     "llm": {
-        "provider": "ollama",  # ollama | openrouter | ollama-cloud
+        "provider": "ollama",
         "source_language": DEFAULT_SOURCE,
         "target_language": DEFAULT_TARGET,
         "ollama_url": "http://127.0.0.1:11434",
@@ -34,6 +34,16 @@ DEFAULT_CONFIG = {
         "ollama_cloud_base_url": "https://ollama.com/v1",
         "ollama_cloud_api_key": "",
         "ollama_cloud_model": "gpt-oss:120b",
+        "codex_model": "",
+        "claude_api_key": "",
+        "claude_model": "",
+        "openai_api_key": "",
+        "openai_model": "",
+        "gemini_api_key": "",
+        "gemini_model": "",
+        "custom_openai_base_url": "",
+        "custom_openai_api_key": "",
+        "custom_openai_model": "",
         "temperature": 0.3,
     },
 }

@@ -35,8 +35,20 @@ AnkiWeb mode does not sync media or upload an entire collection. If the sync aft
 | **Ollama (local)** | `qwen3:4b` | `http://127.0.0.1:11434` |
 | **OpenRouter** | `anthropic/claude-3.5-sonnet` | `https://openrouter.ai/api/v1` |
 | **Ollama Cloud** | `gpt-oss:120b` | `https://ollama.com/v1` |
+| **Codex CLI** | CLI default | ChatGPT login through the local Codex CLI |
+| **Claude (Anthropic API)** | Set a model ID | `https://api.anthropic.com/v1` |
+| **OpenAI (ChatGPT models API)** | Set a model ID | `https://api.openai.com/v1` |
+| **Gemini (Google API)** | Set a model ID | `https://generativelanguage.googleapis.com/v1beta` |
+| **Custom OpenAI-compatible** | Set a model ID | Set a base URL, such as `http://127.0.0.1:1234/v1` |
 
-For local Ollama, start Ollama and download the model with `ollama pull qwen3:4b`. For a cloud provider, enter its API key under **Settings → LLM provider**. You can change the model and URL for any provider.
+Configure the provider under **Settings → AI & translation**:
+
+- **Ollama (local):** Start Ollama and download the default model with `ollama pull qwen3:4b`.
+- **Cloud APIs:** Enter a provider API key and a model ID your key can access. For OpenAI, choose a Chat Completions model that supports JSON mode. A ChatGPT subscription does not include OpenAI API access.
+- **Custom OpenAI-compatible:** Enter a model ID and the API root, without `/chat/completions`. A key is optional. Use HTTPS for remote endpoints. The endpoint must return a text reply, and the model must follow the prompt to produce JSON for cards.
+- **Codex CLI:** On Linux, install the standalone Codex executable and bubblewrap (`bwrap`). Sign in to Codex with ChatGPT in your terminal using file-based credential storage (`auth.json` in `CODEX_HOME`, normally `~/.codex`). If `codex` on `PATH` is a launcher, set `ANKIVOCAB_CODEX_BIN` to the absolute path of the native executable. AnkiVocab runs Codex in a private filesystem with no access to the project or Anki data, skips user configuration and tools, and mounts the login file read-only. Sign in again in your terminal if credentials need refreshing. Codex will not run without the sandbox and still sends prompts to OpenAI.
+
+Codex, Claude, OpenAI, and custom endpoints use the model’s default temperature.
 
 In the same section, choose **Translate from** and **Translate to**. English → Russian is the default. Either dropdown offers 28 languages, including Mandarin Chinese, Hindi, Spanish, Arabic, French, and Japanese. The definition, word origin, and example are generated in the source language; the translation is generated in the target language. Translation quality depends on your model and language pair.
 

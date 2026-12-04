@@ -8,12 +8,15 @@ const fieldIds = {definition:'f-definition', importance:'f-importance', translat
 async function jget(url){ const r = await fetch(url); return r.json(); }
 async function jpost(url, body){ const r = await fetch(url, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); return r.json(); }
 
+function syncThemeToggle(){
+  const btn = $('theme-toggle');
+  if(btn) btn.setAttribute('aria-pressed', document.documentElement.classList.contains('dark'));
+}
+
 function toggleTheme(){
-  const html=document.documentElement;
-  const dark=html.classList.toggle('dark');
+  const dark = document.documentElement.classList.toggle('dark');
   try{localStorage.setItem('awt-theme',dark?'dark':'light');}catch(e){}
-  const btn=document.getElementById('theme-toggle');
-  if(btn) btn.textContent=dark?'☀':'☾';
+  syncThemeToggle();
 }
 
 async function loadAll(){
@@ -23,13 +26,17 @@ async function loadAll(){
 
 async function loadStatus(){
   const s = await jget('/api/status');
-  // anki
-  const av = $('anki-value');
-  if(s.anki.ok){ av.textContent = ankiLabel(s.anki)+' · '+(s.anki.deck_exists?'deck ok':'deck missing'); av.title = ''; $('card-anki').classList.add('ok'); $('card-anki').classList.remove('bad'); }
-  else { av.textContent = (s.anki.backend==='ankiweb'?'AnkiWeb · ':'')+'unreachable'; $('card-anki').classList.add('bad'); $('card-anki').classList.remove('ok'); av.title = s.anki.error||''; }
-  // llm
-  const lv = $('llm-value');
-  lv.textContent = s.llm.provider + ' · ' + (s.llm.model||'?');
+  renderAnkiStatus(s.anki);
+  $('llm-value').textContent = s.llm.provider + ' · ' + (s.llm.model||'?');
+}
+
+function renderAnkiStatus(anki){
+  const value = $('anki-value');
+  value.textContent = anki.ok
+    ? ankiLabel(anki) + ' · ' + (anki.deck_exists ? 'deck ok' : 'deck missing')
+    : (anki.backend === 'ankiweb' ? 'AnkiWeb · ' : '') + 'unreachable';
+  value.title = anki.ok ? '' : (anki.error || '');
+  $('card-anki').classList.toggle('bad', !anki.ok);
 }
 
 function ago(iso){
@@ -196,18 +203,52 @@ async function pushFromPreview(){
   }
 }
 
-async function testAnki(){
-  const d = await jpost('/api/test/anki', {});
-  alert(d.ok ? ('Anki OK — '+ankiLabel(d)+(d.deck_exists?' · deck exists':' · deck MISSING')) : ('Anki FAIL:\n'+d.error));
-  loadStatus();
+async function runConnectionTest(kind, label, summarize){
+  const button = $('test-' + kind);
+  const feedback = $('test-' + kind + '-feedback');
+  if(button.getAttribute('aria-disabled') === 'true') return;
+
+  function show(state, text){
+    feedback.className = 'msg test-feedback ' + state;
+    feedback.textContent = text;
+  }
+
+  // Keep the button in the tab order while preventing repeat requests.
+  button.setAttribute('aria-disabled', 'true');
+  button.setAttribute('aria-busy', 'true');
+  show('pending', button.querySelector('.test-button-progress').textContent);
+  try{
+    const result = await jpost('/api/test/' + kind, {});
+    if(!result.ok){
+      show('err', result.error ? `${label} test failed: ${result.error}` : `${label} test failed. Try again.`);
+      return;
+    }
+    const [state, message] = summarize(result);
+    show(state, message);
+  }catch(e){
+    show('err', `Could not complete the ${label} test. Try again.`);
+  }finally{
+    button.removeAttribute('aria-disabled');
+    button.removeAttribute('aria-busy');
+  }
 }
-async function testLlm(){
-  const d = await jpost('/api/test/llm', {});
-  alert(d.ok ? ('LLM OK — reply: '+d.reply) : ('LLM FAIL:\n'+d.error));
+
+function testAnki(){
+  return runConnectionTest('anki', 'Anki', result => {
+    renderAnkiStatus(result);
+    return result.deck_exists
+      ? ['good', 'Anki is connected and the deck was found.']
+      : ['err', 'Anki is connected, but the configured deck was not found.'];
+  });
+}
+
+function testLlm(){
+  return runConnectionTest('llm', 'AI', result => result.reply
+    ? ['good', `AI responded: ${result.reply}`]
+    : ['err', 'The AI provider returned an empty reply.']);
 }
 
 document.addEventListener('DOMContentLoaded', ()=>{
-  const btn=document.getElementById('theme-toggle');
-  if(btn) btn.textContent=document.documentElement.classList.contains('dark')?'☀':'☾';
+  syncThemeToggle();
   if($('manual-word')) loadAll();
 });
