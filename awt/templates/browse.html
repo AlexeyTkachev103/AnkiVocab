@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Browse · Anki Word Translator{% endblock %}
+{% block content %}
+
+<div class="browse-head">
+  <h1>Browse</h1>
+  <span id="browse-status" class="muted">…</span>
+  {% if cfg.anki.backend == 'ankiweb' %}
+  <button class="ghost" id="browse-sync" onclick="browseSync()">Sync now</button>
+  {% endif %}
+</div>
+
+<div class="browse-grid">
+  <aside class="panel deck-list">
+    <h2>Decks</h2>
+    <div id="deck-list" class="muted">loading…</div>
+  </aside>
+
+  <section class="panel">
+    <h2 id="deck-title">Pick a deck</h2>
+    <form class="manual-form" onsubmit="return searchNotes(event)">
+      <input type="text" id="note-q" placeholder="search in this deck" autocomplete="off" spellcheck="false" disabled>
+      <button type="submit" id="note-search" disabled>Search</button>
+    </form>
+    <p id="browse-msg" class="msg"></p>
+    <div id="note-list"></div>
+    <div class="row pager hidden" id="pager">
+      <button class="ghost" id="page-prev" onclick="pageBy(-1)">← Prev</button>
+      <span id="page-info" class="muted"></span>
+      <button class="ghost" id="page-next" onclick="pageBy(1)">Next →</button>
+    </div>
+  </section>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='browse.js') }}"></script>
+{% endblock %}

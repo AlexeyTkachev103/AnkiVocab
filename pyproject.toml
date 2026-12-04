@@ -1,0 +1,18 @@
+[project]
+name = "ankivocab"
+version = "0.1.0"
+description = "A local-first web app for creating multilingual Anki flashcards"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = [
+    "anki==26.9.3",
+    "flask==3.0.3",
+    "requests==2.32.3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.3.3",
+]

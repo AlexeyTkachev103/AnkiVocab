@@ -1,0 +1,119 @@
+:root{
+  --bg:#ffffff; --fg:#000000; --muted:#666666; --line:#000000; --soft:#f2f2f2; --soft2:#e6e6e6;
+  --bar-bg:#000000; --bar-fg:#ffffff; --bar-border:#000000;
+  --btn-bg:#000000; --btn-fg:#ffffff; --btn-border:#000000; --btn-hover:#222222;
+  --btn2-bg:#ffffff; --btn2-fg:#000000; --btn2-border:#000000;
+  --input-bg:#ffffff; --input-fg:#000000;
+}
+html.dark{
+  --bg:#0b0b0b; --fg:#ededed; --muted:#8a8a8a; --line:#ededed; --soft:#161616; --soft2:#262626;
+  --bar-bg:#161616; --bar-fg:#ededed; --bar-border:#333333;
+  --btn-bg:#ffffff; --btn-fg:#000000; --btn-border:#ffffff; --btn-hover:#d8d8d8;
+  --btn2-bg:#0b0b0b; --btn2-fg:#ededed; --btn2-border:#ededed;
+  --input-bg:#161616; --input-fg:#ededed;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  transition:background .15s ease,color .15s ease}
+a{color:var(--fg);text-decoration:underline}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+
+/* topbar */
+.topbar{display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid var(--bar-border);padding:10px 18px;background:var(--bar-bg);color:var(--bar-fg)}
+.topbar .brand{font-weight:700;letter-spacing:.3px}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar .nav a{color:var(--bar-fg);margin-left:16px;text-decoration:none;border-bottom:1px solid transparent}
+.topbar .nav a:hover{border-bottom-color:var(--bar-fg)}
+.theme-btn{background:var(--bar-fg);color:var(--bar-bg);border:1px solid var(--bar-fg);
+  padding:3px 10px;font-size:15px;line-height:1;cursor:pointer;font:inherit}
+.theme-btn:hover{opacity:.85}
+
+.container{max-width:1000px;margin:0 auto;padding:20px}
+
+/* status cards */
+.status{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+.card{border:1px solid var(--line);padding:12px 14px;background:var(--bg);position:relative}
+.card-label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.card-value{font-size:18px;font-weight:600;margin-top:4px}
+.link-btn{position:absolute;top:10px;right:10px;font-size:12px;background:transparent;
+  border:1px solid var(--line);color:var(--fg);padding:2px 8px;cursor:pointer}
+.link-btn:hover{background:var(--fg);color:var(--bg)}
+.ok::after{content:" ✓";font-weight:700}
+.bad::after{content:" ✗";font-weight:700}
+.bad{color:var(--muted)}
+
+/* manual word form */
+.manual-form{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.manual-form input{flex:1;font:inherit;border:1px solid var(--line);padding:8px 10px;background:var(--input-bg);color:var(--input-fg)}
+
+/* buttons */
+button{background:var(--btn-bg);color:var(--btn-fg);border:1px solid var(--btn-border);padding:7px 14px;cursor:pointer;font:inherit}
+button:hover{background:var(--btn-hover)}
+button.ghost{background:var(--btn2-bg);color:var(--btn2-fg);border:1px solid var(--btn2-border)}
+button.ghost:hover{background:var(--soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+
+/* panels */
+.panel{border:1px solid var(--line);padding:16px 18px;margin-bottom:18px;background:var(--bg)}
+.panel h2{margin:0 0 6px;font-size:17px}
+.panel > p{margin:0 0 10px}
+
+/* preview */
+.preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fields label{display:block;margin-bottom:10px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fields textarea,.fields input[type=number]{width:100%;font:inherit;border:1px solid var(--line);padding:6px 8px;background:var(--input-bg);color:var(--input-fg)}
+.fields textarea{resize:vertical}
+.row{display:flex;gap:10px;align-items:center;margin-top:6px}
+.msg{font-size:13px;min-height:1.2em}
+.msg.good{font-weight:600}
+.msg.err{font-weight:600}
+.anki-card{border:1px solid var(--line);padding:14px;background:var(--soft);min-height:120px}
+.anki-word{text-align:center;font-size:28px;font-weight:700;padding:10px 0}
+.anki-meaning{font-size:15px}
+.anki-meaning div{margin:8px 0}
+hr{border:0;border-top:1px solid var(--soft2);margin:10px 0}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--soft);border:1px solid var(--soft2);padding:8px;font-size:12px;max-height:140px;overflow:auto}
+
+/* settings */
+.settings-form fieldset{border:1px solid var(--line);padding:14px 16px;margin-bottom:16px}
+.settings-form legend{font-weight:700;padding:0 6px}
+.settings-form label{display:block;margin-bottom:10px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.settings-form input,.settings-form select{width:100%;font:inherit;border:1px solid var(--line);padding:6px 8px;background:var(--input-bg);color:var(--input-fg)}
+.provider-block,.backend-block{border-left:2px solid var(--line);padding-left:12px;margin:6px 0 12px}
+.aw-status{margin:0 0 8px}
+.logout-form{margin:0}
+.login-panel{max-width:380px;margin:40px auto}
+
+/* browse */
+.browse-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.browse-head h1{margin:0}
+.browse-head button{margin-left:auto}
+.browse-grid{display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:start}
+.deck-list{max-height:75vh;overflow:auto}
+.deck-btn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;
+  background:transparent;color:var(--fg);border:0;border-bottom:1px solid var(--soft2);padding:6px 8px}
+.deck-btn:hover{background:var(--soft)}
+.deck-btn.active{background:var(--fg);color:var(--bg)}
+.deck-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck-count{font-variant-numeric:tabular-nums;opacity:.7}
+.note-row{border-bottom:1px solid var(--soft2)}
+.note-head{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:12px;width:100%;text-align:left;
+  background:transparent;color:var(--fg);border:0;padding:8px 6px}
+.note-head:hover,.note-row.open .note-head{background:var(--soft)}
+.note-front{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-back{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-card{margin:0 6px 12px}
+.note-card .card-label{margin-top:10px}
+.note-meta{font-size:12px;margin-top:8px}
+.pager{justify-content:center;margin-top:12px}
+
+@media(max-width:760px){
+  .status{grid-template-columns:1fr}
+  .preview-grid{grid-template-columns:1fr}
+  .browse-grid{grid-template-columns:1fr}
+  .deck-list{max-height:40vh}
+}

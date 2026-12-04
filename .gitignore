@@ -1,0 +1,31 @@
+# Python environments, caches, and local app data
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+env/
+data/
+*.log
+
+# Local environment and credentials (including a custom DATA_DIR)
+config.json
+secret_key
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+
+# Anki collections, sidecars, and exports
+collection.media/
+collection.media.db*
+*.anki2-*
+*.anki2.*
+*.anki2
+*.anki21
+*.anki21b
+*.apkg
+*.colpkg

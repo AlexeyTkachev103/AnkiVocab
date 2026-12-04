@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Words · Anki Word Translator{% endblock %}
+{% block content %}
+
+<section class="status" id="status">
+  <div class="card" id="card-anki">
+    <div class="card-label">Anki</div>
+    <div class="card-value" id="anki-value">…</div>
+    <button class="link-btn" onclick="testAnki()">test</button>
+  </div>
+  <div class="card" id="card-llm">
+    <div class="card-label">LLM</div>
+    <div class="card-value" id="llm-value">…</div>
+    <button class="link-btn" onclick="testLlm()">test</button>
+  </div>
+</section>
+
+<section class="panel" id="manual-panel">
+  <h2>Add a word</h2>
+  <form class="manual-form" onsubmit="return manualPreview(event)">
+    <input type="text" id="manual-word" aria-label="Word to translate" placeholder="type a word" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="submit">Preview</button>
+  </form>
+  <p class="muted">Describe a word with the LLM, review it, then push it to Anki.</p>
+</section>
+
+<section class="panel hidden" id="preview-panel">
+  <h2>Describe &amp; push <bdi id="preview-word" class="mono"></bdi></h2>
+  <p id="preview-languages" class="muted" hidden></p>
+  <div class="preview-grid">
+    <div class="fields">
+      <label><span id="definition-label">Definition</span><textarea id="f-definition" rows="2" dir="auto"></textarea></label>
+      <label>Importance (1–10)<input type="number" id="f-importance" min="1" max="10"></label>
+      <label><span id="translation-label">Translation</span><textarea id="f-translation" rows="2" dir="auto"></textarea></label>
+      <label>Formed from<textarea id="f-formed" rows="2" dir="auto"></textarea></label>
+      <label>Simple sentence<textarea id="f-sentence" rows="2" dir="auto"></textarea></label>
+      <div class="row">
+        <button id="preview-push" onclick="pushFromPreview()">Push to Anki</button>
+        <button id="copy-description" class="ghost" onclick="copyDescription()" disabled>Copy description</button>
+        <button class="ghost" onclick="regeneratePreview()">Regenerate</button>
+        <button class="ghost" onclick="closePreview()">Cancel</button>
+      </div>
+      <p id="preview-msg" class="msg"></p>
+    </div>
+    <div class="card-preview">
+      <div class="card-label">Anki card preview</div>
+      <div class="anki-card">
+        <div class="anki-word" id="prev-word" dir="auto"></div>
+        <hr>
+        <div class="anki-meaning" id="prev-meaning"></div>
+      </div>
+      <details><summary>raw Meaning HTML</summary><pre id="prev-raw"></pre></details>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
